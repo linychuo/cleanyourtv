@@ -10,7 +10,7 @@
 | 名字 | 是什么 |
 |---|---|
 | `main` | 与上游 `Gathin23/cleanyourtv` 的 `main` 完全一致，不要在这里提交 |
-| `letv-api21` | 只有一个提交：`Launcher: run on Android 5.0 (API 21)`，叠在 `main` 上 |
+| `letv-api21` | 叠在 `main` 上：API 21 适配、设置/主题入口、glass 六列，以及每次同步后的降级补充 |
 | `origin` | 你的 fork：`git@github.com:linychuo/cleanyourtv.git` |
 | `upstream` | 主仓库：`https://github.com/Gathin23/cleanyourtv.git` |
 
@@ -65,13 +65,15 @@
 
 产物：`launcher/app/build/outputs/apk/release/app-release.apk`。
 
-安装到电视（`<tv ip>` 换成电视地址，端口 5555）：
+安装到电视（`<tv ip>` 换成电视地址，端口 5555）。本机 `tools/venv` 在主工作树
+`/home/ivan/new/cleanyourtv`，api21 工作树里没有，所以用它的绝对路径：
 
 ```bash
 export TV_HOST=<tv ip>
-tools/tv.py am force-stop com.gathin.tvhome
-tools/tv.py --push launcher/app/build/outputs/apk/release/app-release.apk /data/local/tmp/tvhome.apk
-tools/tv.py pm install -r /data/local/tmp/tvhome.apk
+PY=/home/ivan/new/cleanyourtv/tools/venv/bin/python
+$PY tools/tv.py am force-stop com.gathin.tvhome
+$PY tools/tv.py --push launcher/app/build/outputs/apk/release/app-release.apk /data/local/tmp/tvhome.apk
+$PY tools/tv.py pm install -r /data/local/tmp/tvhome.apk
 ```
 
 顺序不能省：**先 force-stop 再安装**。Android 5 在应用运行时替换 APK，旧 APK 的 dex 缓存删不掉
@@ -153,6 +155,7 @@ adb push themes/. /sdcard/Android/data/com.gathin.tvhome/files/themes/
 
 - 原厂 `com.stv.launcher` 已禁用；第三方 Luncher 已卸载，APK 备份在 `work/luncher-0.4.0.apk`。
 - 当前 Home 是 `com.gathin.tvhome`。
+- 2026-12-13 同步到上游 3.7（versionCode 16），重装后 Home 键可回，界面正常。
 - ADB 保持开启：主人要求不关。正常流程最后会关无线调试和 USB 调试，这台电视跳过。
 
 ## 不要做
