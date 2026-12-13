@@ -370,11 +370,15 @@ public final class ClockActivity extends Activity {
             root.setFocusable(true); root.setClickable(true); root.setBackground(focusBackground());
             TextView city = text(cityLabel(id), 23, INK);
             city.setMaxLines(1); city.setGravity(Gravity.CENTER);
-            city.setAutoSizeTextTypeUniformWithConfiguration(16, 23, 1, TypedValue.COMPLEX_UNIT_SP);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                city.setAutoSizeTextTypeUniformWithConfiguration(16, 23, 1, TypedValue.COMPLEX_UNIT_SP);
+            }
             root.addView(city, new LinearLayout.LayoutParams(-1, dp(34)));
             time = text("", 64, INK); time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
             time.setGravity(Gravity.CENTER); time.setMaxLines(1); time.setTextDirection(View.TEXT_DIRECTION_LTR);
-            time.setAutoSizeTextTypeUniformWithConfiguration(18, 64, 2, TypedValue.COMPLEX_UNIT_SP);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                time.setAutoSizeTextTypeUniformWithConfiguration(18, 64, 2, TypedValue.COMPLEX_UNIT_SP);
+            }
             root.addView(time, new LinearLayout.LayoutParams(-1, 0, 1));
             date = text("", 17, INK); date.setGravity(Gravity.CENTER); root.addView(date);
             day = text("", 13, MUTED); day.setGravity(Gravity.CENTER); root.addView(day);

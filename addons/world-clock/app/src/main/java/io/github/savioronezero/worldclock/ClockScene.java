@@ -188,8 +188,10 @@ final class ClockScene extends FrameLayout {
         int minimum = dp(minimumDp);
         int preferred = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
                 preferredSp, getResources().getDisplayMetrics()));
-        text.setAutoSizeTextTypeUniformWithConfiguration(minimum, Math.max(minimum, preferred),
-                Math.max(1, dp(1)), TypedValue.COMPLEX_UNIT_PX);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            text.setAutoSizeTextTypeUniformWithConfiguration(minimum, Math.max(minimum, preferred),
+                    Math.max(1, dp(1)), TypedValue.COMPLEX_UNIT_PX);
+        }
     }
 
     private TextView label(String value, int size) {

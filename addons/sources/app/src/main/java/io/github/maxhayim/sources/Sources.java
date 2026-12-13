@@ -2,6 +2,7 @@ package io.github.maxhayim.sources;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -73,7 +74,7 @@ final class Sources {
         List<Input> ports = new ArrayList<>();
         for (Input i : inputs) if (i.parentId == null) ports.add(i);
         // HDMI first, by port number, then the rest by name
-        ports.sort((a, b) -> {
+        Collections.sort(ports, (a, b) -> {
             if (a.hdmi != b.hdmi) return a.hdmi ? -1 : 1;
             int pa = portNumber(a.label), pb = portNumber(b.label);
             if (pa != pb) return Integer.compare(pa, pb);

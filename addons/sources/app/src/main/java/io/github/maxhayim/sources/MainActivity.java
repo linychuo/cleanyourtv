@@ -2,10 +2,12 @@ package io.github.maxhayim.sources;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -57,21 +59,31 @@ public class MainActivity extends Activity {
 
     private void build() {
         rows.removeAllViews();
-        TvInputManager tim = getSystemService(TvInputManager.class);
+        TvInputManager tim = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
         List<Sources.Input> inputs = new ArrayList<>();
         TvInputInfo tuner = null;
         if (tim != null) {
-            for (TvInputInfo info : tim.getTvInputList()) {
-                if (info.isPassthroughInput()) {
-                    CharSequence custom = info.loadCustomLabel(this);
-                    int state = tim.getInputState(info.getId());
-                    inputs.add(new Sources.Input(info.getId(), info.getParentId(), String.valueOf(info.loadLabel(this)),
-                            custom == null ? "" : custom.toString(), info.getType() == TvInputInfo.TYPE_HDMI,
-                            state != TvInputManager.INPUT_STATE_DISCONNECTED,
-                            state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY));
-                } else if (info.getType() == TvInputInfo.TYPE_TUNER && tuner == null) {
-                    tuner = info;
+            try {
+                for (TvInputInfo info : tim.getTvInputList()) {
+                    if (info.isPassthroughInput()) {
+                        CharSequence custom = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                                ? info.loadCustomLabel(this) : null;
+                        int state;
+                        try {
+                            state = tim.getInputState(info.getId());
+                        } catch (RuntimeException e) {
+                            state = TvInputManager.INPUT_STATE_DISCONNECTED;
+                        }
+                        inputs.add(new Sources.Input(info.getId(), info.getParentId(), String.valueOf(info.loadLabel(this)),
+                                custom == null ? "" : custom.toString(), info.getType() == TvInputInfo.TYPE_HDMI,
+                                state != TvInputManager.INPUT_STATE_DISCONNECTED,
+                                state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY));
+                    } else if (info.getType() == TvInputInfo.TYPE_TUNER && tuner == null) {
+                        tuner = info;
+                    }
                 }
+            } catch (RuntimeException e) {
+                // No tv_input service, as on some vendor sets: nothing to list.
             }
         }
         List<Sources.Row> list = Sources.rows(inputs, new String[] {getString(R.string.state_nothing),
