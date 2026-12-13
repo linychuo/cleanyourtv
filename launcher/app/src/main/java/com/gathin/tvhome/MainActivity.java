@@ -3047,7 +3047,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int flame = 0;
         boolean steady = false;
         try {
-            ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);
+            ConnectivityManager cm = Compat.service(getApplicationContext(), ConnectivityManager.class, Context.CONNECTIVITY_SERVICE);
             boolean wifi = false, ethernet = false;
             // All networks, not just the active one: with a VPN up the active network is the VPN itself.
             for (Network net : cm != null ? cm.getAllNetworks() : new Network[0]) {

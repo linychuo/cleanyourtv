@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.BitmapFactory;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
@@ -139,6 +140,13 @@ final class Compat {
             tim.unregisterCallback(callback);
         } catch (RuntimeException ignored) {
             // The callback was never registered.
+        }
+    }
+
+    /** BitmapFactory.Options.inPreferredColorSpace arrived in Android 8.0; before it the default stands. */
+    static void preferredColorSpace(BitmapFactory.Options options) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
         }
     }
 
